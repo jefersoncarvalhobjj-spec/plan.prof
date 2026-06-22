@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SigaProf Premium</title>
+    
+    <!-- Configurações para PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SigaProf">
+    
+    <!-- Chamada para o arquivo Manifest Externo -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Ícone para iPhone -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='20%' fill='#0f172a'/><path d='M180 160h152v30H180zm0 60h152v30H180zm0 60h100v30H180z' fill='#94a3b8'/><path d='M256 380l120-120-30-30-90 90-40-40-30 30z' fill='#38bdf8'/></svg>">
+
+    <!-- Tailwind CSS v4 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <style>
+        body { -webkit-tap-highlight-color: transparent; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .premium-blur { backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header Principal -->
+    <header class="bg-[#0f172a] text-white p-4 shadow-xl sticky top-0 z-50 premium-blur bg-opacity-95 border-b border-slate-800">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <svg class="w-7 h-7 text-sky-400 fill-current" viewBox="0 0 512 512">
+                    <rect width="512" height="512" rx="25%" fill="#1e293b"/>
+                    <path d="M160 150h192v30H160zm0 70h192v30H160zm0 70h120v30H160z" fill="#94a3b8"/>
+                    <circle cx="380" cy="370" r="40" fill="#38bdf8"/>
+                </svg>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-slate-100">SigaProf <span class="text-xs font-semibold uppercase tracking-widest bg-sky-500/20 text-sky-400 px-2 py-0.5 rounded-full ml-1 border border-sky-500/30">Premium</span></h1>
+                    <p class="text-[10px] text-slate-400" id="header-sub">Gestão Pedagógica Integrada</p>
+                </div>
+            </div>
+            
+            <div class="text-right">
+                <input type="text" id="nome-escola" placeholder="🏫 Nome da Escola" onchange="salvarConfig()" class="bg-slate-800/60 border border-slate-700/50 rounded-xl px-3 py-1.5 text-xs text-slate-200 outline-none focus:border-sky-500 transition w-40 sm:w-56 text-center placeholder-slate-500 font-medium">
+            </div>
+        </div>
+    </header>
+
+    <!-- Navegação em Abas -->
+    <nav class="bg-white border-b border-slate-200/80 sticky top-[69px] z-40 overflow-x-auto no-scrollbar shadow-xs">
+        <div class="max-w-6xl mx-auto flex px-2 whitespace-nowrap text-sm">
+            <button onclick="mudarAba('aba-planejador')" id="btn-aba-planejador" class="py-3.5 px-4 font-semibold border-b-2 border-sky-500 text-sky-600 transition flex items-center gap-2 cursor-pointer">✨ Planejador & BNCC</button>
+            <button onclick="mudarAba('aba-diario')" id="btn-aba-diario" class="py-3.5 px-4 font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-2 cursor-pointer">📝 Diário & Aula</button>
+            <button onclick="mudarAba('aba-alunos')" id="btn-aba-alunos" class="py-3.5 px-4 font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-2 cursor-pointer">🎓 Alunos & Notas</button>
+            <button onclick="mudarAba('aba-atividades')" id="btn-aba-atividades" class="py-3.5 px-4 font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-2 cursor-pointer">📅 Atividades & Provas</button>
+        </div>
+    </nav>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 space-y-6">
+
+        <!-- ABA 1: PLANEJADOR & MATERIAL DIDÁTICO -->
+        <div id="aba-planejador" class="tab-content active space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-1 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+                    <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">📂 Novo Planejamento Curricular</h2>
+                    <form onsubmit="salvarPlanejamento(event)" class="space-y-3 text-xs">
+                        <div>
+                            <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider">Turma / Série</label>
+                            <input type="text" id="plan-serie" placeholder="Ex: 6º Ano A" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:ring-2 focus:ring-sky-500 transition" required>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider">Matéria</label>
+                                <input type="text" id="plan-materia" placeholder="Ex: Ciências" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:ring-2 focus:ring-sky-500 transition" required>
+                            </div>
+                            <div>
+                                <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider">Unidade (Máx 6)</label>
+                                <select id="plan-unidade" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:ring-2 focus:ring-sky-500 transition" required>
+                                    <option value="Unidade 1">Unidade 1</option><option value="Unidade 2">Unidade 2</option><option value="Unidade 3">Unidade 3</option>
+                                    <option value="Unidade 4">Unidade 4</option><option value="Unidade 5">Unidade 5</option><option value="Unidade 6">Unidade 6</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider">Código BNCC</label>
+                            <input type="text" id="plan-bncc" placeholder="Ex: EF04CI02" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:ring-2 focus:ring-sky-500 transition" required>
+                        </div>
+                        <div>
+                            <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider">Textos do Conteúdo / Leituras</label>
+                            <textarea id="plan-texto" rows="3" placeholder="Insira o texto base..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:ring-2 focus:ring-sky-500 transition" required></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider">Roteiro de Slides</label>
+                            <textarea id="plan-slide" rows="2" placeholder="Slide 1: Título..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:ring-2 focus:ring-sky-500 transition"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider">Mapa Mental (Separe por vírgula)</label>
+                            <input type="text" id="plan-mapa" placeholder="Ex: Clima, Efeito Estufa" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:ring-2 focus:ring-sky-500 transition">
+                        </div>
+                        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold p-3 rounded-xl transition mt-2 cursor-pointer">Salvar Conteúdo</button>
+                    </form>
+                </div>
+                <div class="lg:col-span-2 space-y-4">
+                    <h2 class="text-base font-bold text-slate-900 flex items-center justify-between">📦 Planos Estruturados <span class="text-xs font-normal text-slate-400" id="count-plan">0 salvos</span></h2>
+                    <div id="grid-planejamentos" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 2: DIÁRIO DE CLASSE -->
+        <div id="aba-diario" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+                    <h2 class="text-base font-bold text-slate-900">📝 Registro Diário / Ocorrências</h2>
+                    <form onsubmit="salvarDiario(event)" class="space-y-3 text-xs">
+                        <div>
+                            <label class="block text-slate-500 font-bold mb-1">Selecione o Plano Vinculado</label>
+                            <select id="diario-plano" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none" required></select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-500 font-bold mb-1">Modificações de Última Hora da Aula</label>
+                            <textarea id="diario-mudancas" rows="3" placeholder="O que precisou alterar hoje?" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none" required></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-slate-500 font-bold mb-1">Dificuldades do Aluno / Observações</label>
+                            <textarea id="diario-dificuldades" rows="3" placeholder="Quais alunos demonstraram dificuldades?" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none" required></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold p-3 rounded-xl transition cursor-pointer">Registrar no Diário</button>
+                    </form>
+                </div>
+                <div class="lg:col-span-2 space-y-4">
+                    <h2 class="text-base font-bold text-slate-900">📜 Histórico do Diário de Bordo</h2>
+                    <div id="list-diario" class="space-y-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 3: ALUNOS, NOTAS & CALCULADORA -->
+        <div id="aba-alunos" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-5 rounded-2xl shadow-lg border border-slate-700/50 space-y-3 md:col-span-1">
+                    <h2 class="text-sm font-bold text-sky-400 tracking-wider uppercase">🧮 Calculadora de Média</h2>
+                    <div class="grid grid-cols-3 gap-2 text-xs">
+                        <input type="number" step="0.1" id="calc-n1" placeholder="Nota 1" class="bg-slate-800/80 border border-slate-700 rounded-xl p-2 text-center text-white outline-none">
+                        <input type="number" step="0.1" id="calc-n2" placeholder="Nota 2" class="bg-slate-800/80 border border-slate-700 rounded-xl p-2 text-center text-white outline-none">
+                        <input type="number" step="0.1" id="calc-n3" placeholder="Nota 3" class="bg-slate-800/80 border border-slate-700 rounded-xl p-2 text-center text-white outline-none">
+                    </div>
+                    <button onclick="calcularMediaRapida()" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold py-2.5 rounded-xl transition cursor-pointer">Calcular Média</button>
+                    <div id="calc-res" class="text-center font-bold text-sm hidden py-1 border border-dashed border-slate-700 rounded-xl"></div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs md:col-span-2 space-y-3">
+                    <h2 class="text-base font-bold text-slate-900">🎓 Matricular Aluno na Turma</h2>
+                    <form onsubmit="salvarAluno(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs items-end">
+                        <div>
+                            <label class="block text-slate-500 font-bold mb-1">Nome Completo</label>
+                            <input type="text" id="aluno-nome" placeholder="Nome do estudante" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none" required>
+                        </div>
+                        <div>
+                            <label class="block text-slate-500 font-bold mb-1">Turma / Série</label>
+                            <input type="text" id="aluno-turma" placeholder="Ex: 6º A" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none" required>
+                        </div>
+                        <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold p-2.5 rounded-xl transition cursor-pointer h-[38px]">Matricular</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h2 class="text-base font-bold text-slate-900">📊 Gerenciamento de Notas e Turmas</h2>
+                    <select id="filtro-turma-aluno" onchange="listarAlunos()" class="bg-slate-50 border border-slate-200 text-xs font-medium rounded-xl p-2 outline-none">
+                        <option value="Todas">Todas as Turmas</option>
+                    </select>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-100 text-slate-400 font-bold uppercase tracking-wider">
+                                <th class="py-3 px-2">Estudante</th>
+                                <th class="py-3 px-2">Turma</th>
+                                <th class="py-3 px-2 text-center w-20">N1</th>
+                                <th class="py-3 px-2 text-center w-20">N2</th>
+                                <th class="py-3 px-2 text-center w-20">N3</th>
+                                <th class="py-3 px-2 text-center w-20">Média</th>
+                                <th class="py-3 px-2 text-right">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-alunos-corpo" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 4: ATIVIDADES, PROVAS & LEMBRETES -->
+        <div id="aba-atividades" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+                    <h2 class="text-base font-bold text-slate-900">📅 Nova Atividade, Trabalho ou Prova</h2>
+                    <form onsubmit="salvarCronograma(event)" class="space-y-3 text-xs">
+                        <div>
+                            <label class="block text-slate-500 font-bold mb-1">Tipo de Registro</label>
+                            <select id="cron-tipo" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none" required>
+                                <option value="Atividade Ministrada">📝 Atividade (O que passei em aula)</option>
+                                <option value="Trabalho">📚 Lembrete de Trabalho (Entrega)</option>
+                                <option value="Prova">🎯 Lembrete de Prova / Avaliação</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-slate-500 font-bold mb-1">Turma</label>
+                                <input type="text" id="cron-turma" placeholder="Ex: 6º A" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none" required>
+                            </div>
+                            <div>
+                                <label class="block text-slate-500 font-bold mb-1">Data Prevista</label>
+                                <input type="date" id="cron-data" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-slate-500 font-bold mb-1">Descrição / Detalhes</label>
+                            <textarea id="cron-desc" rows="3" placeholder="Escreva as instruções..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none" required></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold p-3 rounded-xl transition cursor-pointer">Agendar</button>
+                    </form>
+                </div>
+                <div class="lg:col-span-2 space-y-4">
+                    <h2 class="text-base font-bold text-slate-900">🔔 Próximos Eventos e Registro de Aulas</h2>
+                    <div id="list-cronograma" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200/60 p-3 text-center text-xs text-slate-400 mt-auto">
+        <p>SigaProf Premium • Armazenamento local interno.</p>
+    </footer>
+
+    <script>
+        const iniciarDB = (chave, valorPadrao = []) => {
+            if (!localStorage.getItem(chave)) localStorage.setItem(chave, JSON.stringify(valorPadrao));
+        };
+        iniciarDB('planejamentos'); iniciarDB('diario'); iniciarDB('alunos'); iniciarDB('cronograma'); iniciarDB('config', {escola: ''});
+
+        function atualizarFiltrosTurma() {
+            const planejamentos = JSON.parse(localStorage.getItem('planejamentos')) || [];
+            const alunos = JSON.parse(localStorage.getItem('alunos')) || [];
+            const cronogramas = JSON.parse(localStorage.getItem('cronograma')) || [];
+            
+            const todasTurmas = new Set();
+            planejamentos.forEach(p => p.serie && todasTurmas.add(p.serie.trim()));
+            alunos.forEach(a => a.turma && todasTurmas.add(a.turma.trim()));
+            cronogramas.forEach(c => c.turma && todasTurmas.add(c.turma.trim()));
+
+            const filtroSelect = document.getElementById('filtro-turma-aluno');
+            const valorAtual = filtroSelect.value;
+            
+            filtroSelect.innerHTML = '<option value="Todas">Todas as Turmas</option>';
+            Array.from(todasTurmas).sort().forEach(turma => {
+                filtroSelect.innerHTML += `<option value="${turma}">${turma}</option>`;
+            });
+            if(todasTurmas.has(valorAtual)) filtroSelect.value = valorAtual;
+        }
+
+        function mudarAba(abaId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(abaId).classList.add('active');
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('border-sky-500', 'text-sky-600'));
+            document.getElementById(`btn-${abaId}`).classList.add('border-sky-500', 'text-sky-600');
+        }
+
+        function salvarConfig() {
+            const nome = document.getElementById('nome-escola').value;
+            localStorage.setItem('config', JSON.stringify({escola: nome}));
+            document.getElementById('header-sub').innerText = nome ? `Unidade Escolar: ${nome}` : 'Gestão Pedagógica Integrada';
+        }
+
+        function carregarConfig() {
+            const conf = JSON.parse(localStorage.getItem('config'));
+            if(conf && conf.escola) {
+                document.getElementById('nome-escola').value = conf.escola;
+                document.getElementById('header-sub').innerText = `Unidade Escolar: ${conf.escola}`;
+            }
+        }
+
+        function salvarPlanejamento(e) {
+            e.preventDefault();
+            const lista = JSON.parse(localStorage.getItem('planejamentos'));
+            lista.push({
+                id: Date.now(),
+                serie: document.getElementById('plan-serie').value.trim(),
+                materia: document.getElementById('plan-materia').value,
+                unidade: document.getElementById('plan-unidade').value,
+                bncc: document.getElementById('plan-bncc').value,
+                texto: document.getElementById('plan-texto').value,
+                slide: document.getElementById('plan-slide').value,
+                mapa: document.getElementById('plan-mapa').value
+            });
+            localStorage.setItem('planejamentos', JSON.stringify(lista));
+            e.target.reset();
+            atualizarFiltrosTurma();
+            listarPlanejamentos();
+            carregarPlanosNoDiario();
+        }
+
+        function listarPlanejamentos() {
+            const container = document.getElementById('grid-planejamentos');
+            const lista = JSON.parse(localStorage.getItem('planejamentos')) || [];
+            document.getElementById('count-plan').innerText = `${lista.length} salvos`;
+            container.innerHTML = lista.length === 0 ? '<p class="text-xs text-slate-400 bg-white p-4 rounded-xl border col-span-2 text-center">Nenhum planejamento estruturado.</p>' : '';
+            
+            lista.forEach(item => {
+                let mapaHtml = '';
+                if(item.mapa) {
+                    mapaHtml = `<div class="mt-3 bg-slate-50 p-2 rounded-xl border border-slate-100 flex flex-wrap gap-1.5 items-center"><span class="text-[10px] uppercase font-bold text-slate-400 mr-1">🗺️ Mapa:</span>`;
+                    item.mapa.split(',').forEach(m => { mapaHtml += `<span class="bg-white px-2 py-0.5 border border-slate-200 shadow-2xs rounded-md text-[10px] text-slate-600 font-medium">${m.trim()}</span>`; });
+                    mapaHtml += `</div>`;
+                }
+
+                container.innerHTML += `
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs flex flex-col justify-between text-xs">
+                        <div>
+                            <div class="flex justify-between items-center mb-2"><span class="bg-sky-50 text-sky-700 font-bold px-2 py-0.5 rounded-lg text-[10px]">${item.serie}</span><span class="bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded-lg text-[10px]">${item.unidade}</span></div>
+                            <h3 class="text-sm font-bold text-slate-900 mb-1">${item.materia} <span class="text-[11px] font-mono font-normal text-sky-500 bg-sky-50/50 px-1.5 py-0.2 rounded ml-1 border border-sky-100">${item.bncc}</span></h3>
+                            <p class="text-slate-600 mt-2 italic line-clamp-3"><strong class="not-italic text-slate-700 block text-[11px] font-semibold mb-0.5">📖 Conteúdo Base:</strong>"${item.texto}"</p>
+                            ${item.slide ? `<p class="text-slate-500 mt-2 bg-slate-50/80 p-2 rounded-lg border border-slate-100 whitespace-pre-wrap"><strong class="text-slate-700 block text-[11px] mb-0.5">🛝 Estrutura do Slide:</strong>${item.slide}</p>` : ''}
+                            ${mapaHtml}
+                        </div>
+                        <div class="mt-4 pt-2 border-t border-slate-100 text-right"><button onclick="deletarItem('planejamentos', ${item.id}, listarPlanejamentos)" class="text-red-500 hover:text-red-700 font-medium cursor-pointer">Excluir Plano</button></div>
+                    </div>`;
+            });
+        }
+
+        function carregarPlanosNoDiario() {
+            const select = document.getElementById('diario-plano');
+            const planos = JSON.parse(localStorage.getItem('planejamentos')) || [];
+            select.innerHTML = planos.length === 0 ? '<option value="">Crie um plano na Aba 1 primeiro</option>' : '';
+            planos.forEach(p => { select.innerHTML += `<option value="${p.materia} (${p.serie})">${p.materia} - ${p.serie}</option>`; });
+        }
+
+        function salvarDiario(e) {
+            e.preventDefault();
+            const plano = document.getElementById('diario-plano').value;
+            if(!plano) return alert('É necessário ter um plano vinculado válido.');
+            const lista = JSON.parse(localStorage.getItem('diario'));
+            lista.push({
+                id: Date.now(), plano,
+                mudancas: document.getElementById('diario-mudancas').value,
+                dificuldades: document.getElementById('diario-dificuldades').value,
+                data: new Date().toLocaleDateString('pt-BR')
+            });
+            localStorage.setItem('diario', JSON.stringify(lista));
+            e.target.reset();
+            listarDiario();
+        }
+
+        function listarDiario() {
+            const container = document.getElementById('list-diario');
+            const lista = JSON.parse(localStorage.getItem('diario')) || [];
+            container.innerHTML = lista.length === 0 ? '<p class="text-xs text-slate-400 bg-white p-4 rounded-xl border text-center">Nenhum diário registrado.</p>' : '';
+            
+            lista.reverse().forEach(item => {
+                container.innerHTML += `
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs text-xs space-y-2">
+                        <div class="flex justify-between items-center border-b border-slate-100 pb-2"><span class="font-bold text-slate-900">🔗 ${item.plano}</span><span class="text-slate-400 text-[10px] font-medium bg-slate-50 px-2 py-0.5 border rounded-md">${item.data}</span></div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                            <p class="bg-amber-50/50 border border-amber-100 p-2.5 rounded-xl text-slate-700"><strong class="text-amber-800 block mb-0.5">🔄 Alterações:</strong>${item.mudancas}</p>
+                            <p class="bg-rose-50/50 border border-rose-100 p-2.5 rounded-xl text-slate-700"><strong class="text-rose-800 block mb-0.5">⚠️ Dificuldades:</strong>${item.dificuldades}</p>
+                        </div>
+                        <div class="text-right pt-1"><button onclick="deletarItem('diario', ${item.id}, listarDiario)" class="text-red-400 hover:text-red-600 text-[11px]">Remover Registro</button></div>
+                    </div>`;
+            });
+        }
+
+        function calcularMediaRapida() {
+            const n1 = parseFloat(document.getElementById('calc-n1').value) || 0;
+            const n2 = parseFloat(document.getElementById('calc-n2').value) || 0;
+            const n3 = parseFloat(document.getElementById('calc-n3').value) || 0;
+            const media = ((n1 + n2 + n3) / 3).toFixed(1);
+            const res = document.getElementById('calc-res');
+            res.innerHTML = `Média: ${media}`;
+            res.className = `text-center font-bold text-sm block py-1 border border-dashed rounded-xl ${media >= 6 ? 'text-emerald-500 border-emerald-500' : 'text-rose-500 border-rose-500'}`;
+        }
+
+        function salvarAluno(e) {
+            e.preventDefault();
+            const lista = JSON.parse(localStorage.getItem('alunos'));
+            lista.push({
+                id: Date.now(),
+                nome: document.getElementById('aluno-nome').value,
+                turma: document.getElementById('aluno-turma').value.trim(),
+                n1: '', n2: '', n3: ''
+            });
+            localStorage.setItem('alunos', JSON.stringify(lista));
+            e.target.reset();
+            atualizarFiltrosTurma();
+            listarAlunos();
+        }
+
+        function atualizarNota(id, campo, valor) {
+            const lista = JSON.parse(localStorage.getItem('alunos'));
+            const idx = lista.findIndex(a => a.id === id);
+            if(idx !== -1) {
+                lista[idx][campo] = valor;
+                localStorage.setItem('alunos', JSON.stringify(lista));
+                const n1 = parseFloat(lista[idx].n1) || 0; const n2 = parseFloat(lista[idx].n2) || 0; const n3 = parseFloat(lista[idx].n3) || 0;
+                const media = ((n1 + n2 + n3) / 3).toFixed(1);
+                const mEl = document.getElementById(`media-${id}`);
+                mEl.innerText = media;
+                mEl.className = `text-center font-bold ${media >= 6 ? 'text-emerald-600' : 'text-slate-400'}`;
+            }
+        }
+
+        function listarAlunos() {
+            const corpo = document.getElementById('table-alunos-corpo');
+            const lista = JSON.parse(localStorage.getItem('alunos')) || [];
+            const filtro = document.getElementById('filtro-turma-aluno').value;
+            corpo.innerHTML = '';
+
+            const filtrados = lista.filter(a => filtro === 'Todas' || a.turma === filtro);
+            if(filtrados.length === 0) {
+                corpo.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-slate-400">Nenhum aluno cadastrado.</td></tr>`;
+                return;
+            }
+
+            filtrados.forEach(a => {
+                const n1 = parseFloat(a.n1) || 0; const n2 = parseFloat(a.n2) || 0; const n3 = parseFloat(a.n3) || 0;
+                const media = ((n1 + n2 + n3) / 3).toFixed(1);
+                corpo.innerHTML += `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-2 font-semibold text-slate-900">${a.nome}</td>
+                        <td class="py-3 px-2 text-slate-500">${a.turma}</td>
+                        <td class="py-1 px-1 text-center"><input type="number" step="0.1" value="${a.n1}" oninput="atualizarNota(${a.id}, 'n1', this.value)" class="w-12 bg-slate-50 border rounded-lg p-1 text-center text-xs outline-none"></td>
+                        <td class="py-1 px-1 text-center"><input type="number" step="0.1" value="${a.n2}" oninput="atualizarNota(${a.id}, 'n2', this.value)" class="w-12 bg-slate-50 border rounded-lg p-1 text-center text-xs outline-none"></td>
+                        <td class="py-1 px-1 text-center"><input type="number" step="0.1" value="${a.n3}" oninput="atualizarNota(${a.id}, 'n3', this.value)" class="w-12 bg-slate-50 border rounded-lg p-1 text-center text-xs outline-none"></td>
+                        <td class="py-3 px-2 text-center font-bold ${media >= 6 ? 'text-emerald-600' : 'text-slate-400'}" id="media-${a.id}">${media}</td>
+                        <td class="py-3 px-2 text-right"><button onclick="deletarItem('alunos', ${a.id}, listarAlunos)" class="text-red-400 hover:text-red-600 font-medium">Sair</button></td>
+                    </tr>`;
+            });
+        }
+
+        function salvarCronograma(e) {
+            e.preventDefault();
+            const lista = JSON.parse(localStorage.getItem('cronograma'));
+            lista.push({
+                id: Date.now(),
+                tipo: document.getElementById('cron-tipo').value,
+                turma: document.getElementById('cron-turma').value.trim(),
+                data: document.getElementById('cron-data').value,
+                desc: document.getElementById('cron-desc').value
+            });
+            localStorage.setItem('cronograma', JSON.stringify(lista));
+            e.target.reset();
+            atualizarFiltrosTurma();
+            listarCronograma();
+        }
+
+        function listarCronograma() {
+            const container = document.getElementById('list-cronograma');
+            const lista = JSON.parse(localStorage.getItem('cronograma')) || [];
+            container.innerHTML = lista.length === 0 ? '<p class="text-xs text-slate-400 bg-white p-4 rounded-xl border col-span-2 text-center">Nenhum evento agendado.</p>' : '';
+            
+            lista.sort((a,b) => new Date(a.data) - new Date(b.data));
+            lista.forEach(item => {
+                let estloTipo = item.tipo === 'Trabalho' ? 'bg-amber-50 text-amber-700 border border-amber-200' : (item.tipo === 'Prova' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-700');
+                container.innerHTML += `
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs text-xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start gap-1 mb-2"><span class="font-bold px-2 py-0.5 rounded-lg text-[10px] ${estloTipo}">${item.tipo}</span><span class="bg-sky-50 text-sky-700 font-bold px-2 py-0.5 rounded-lg text-[10px]">${item.turma}</span></div>
+                            <p class="text-[13px] font-semibold text-slate-900 mb-1">📅 Data: ${item.data.split('-').reverse().join('/')}</p>
+                            <p class="text-slate-600 bg-slate-50/50 p-2 rounded-xl border border-slate-100">${item.desc}</p>
+                        </div>
+                        <div class="text-right mt-3 pt-2 border-t border-slate-100"><button onclick="deletarItem('cronograma', ${item.id}, listarCronograma)" class="text-red-400 hover:text-red-600 font-medium">Excluir</button></div>
+                    </div>`;
+            });
+        }
+
+        function deletarItem(chave, id, callback) {
+            if(confirm('Apagar permanentemente este item?')) {
+                let lista = JSON.parse(localStorage.getItem(chave));
+                lista = lista.filter(item => item.id !== id);
+                localStorage.setItem(chave, JSON.stringify(lista));
+                atualizarFiltrosTurma();
+                callback();
+                if(chave === 'planejamentos') carregarPlanosNoDiario();
+            }
+        }
+
+        // Registro Oficial do Service Worker Externo
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+            .then(() => console.log("Service Worker ativo e operacional."))
+            .catch(err => console.error("Erro no SW:", err));
+        }
+
+        window.onload = function() {
+            carregarConfig();
+            atualizarFiltrosTurma();
+            listarPlanejamentos();
+            carregarPlanosNoDiario();
+            listarDiario();
+            listarAlunos();
+            listarCronograma();
+        };
+    </script>
+</body>
+</html>

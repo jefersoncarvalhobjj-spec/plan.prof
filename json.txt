@@ -1,0 +1,17 @@
+{
+  "name": "SigaProf Premium",
+  "short_name": "SigaProf",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='20%25' fill='%230f172a'/><path d='M180 160h152v30H180zm0 60h152v30H180zm0 60h100v30H180z' fill='%2394a3b8'/><path d='M256 380l120-120-30-30-90 90-40-40-30 30z' fill='%2338bdf8'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
